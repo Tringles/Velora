@@ -1,0 +1,58 @@
+services:
+  frontend:
+    build:
+      context: ../frontend
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ../backend
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://velora_app_user:change-me@host.docker.internal:5432/postgres}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      CELERY_TIMEZONE: Asia/Seoul
+      JWT_SECRET: ${JWT_SECRET:-change-me}
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+
+  celery-worker:
+    build:
+      context: ../backend
+    command: ["celery", "-A", "app.integrations.celery.app.celery_app", "worker", "--loglevel=info", "-Q", "default,system"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://velora_app_user:change-me@host.docker.internal:5432/postgres}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      CELERY_TIMEZONE: Asia/Seoul
+    depends_on:
+      - redis
+
+  celery-beat:
+    build:
+      context: ../backend
+    command: ["celery", "-A", "app.integrations.celery.app.celery_app", "beat", "--loglevel=info"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      CELERY_TIMEZONE: Asia/Seoul
+    depends_on:
+      - redis

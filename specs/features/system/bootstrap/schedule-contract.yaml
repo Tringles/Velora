@@ -1,0 +1,11 @@
+feature: bootstrap
+domain: system
+schedule:
+  scheduler: celery-beat
+  task: system.collect_health_snapshot
+  queue: system
+  crontab: null
+  timezone: Asia/Seoul
+  enabled_by_default: false
+  overlap_policy: prevent
+  idempotency: optional

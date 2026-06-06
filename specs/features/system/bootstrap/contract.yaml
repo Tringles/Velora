@@ -1,0 +1,18 @@
+feature: bootstrap
+domain: system
+api:
+  method: GET
+  path: /v1/health
+  auth: none
+  request: null
+  response: HealthResponse
+  errors: []
+frontend:
+  route: /
+  states:
+    - loading
+    - healthy
+    - offline
+database:
+  tables:
+    - tasks

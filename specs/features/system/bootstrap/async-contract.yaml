@@ -1,0 +1,20 @@
+feature: bootstrap
+domain: system
+async:
+  queue: system
+  task: system.collect_health_snapshot
+  broker: redis
+  idempotency: optional
+  retry:
+    max_attempts: 3
+    backoff: exponential
+  timeout_seconds: 300
+task_status:
+  table: tasks
+  states:
+    - queued
+    - running
+    - succeeded
+    - failed
+    - retrying
+    - cancelled

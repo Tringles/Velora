@@ -1,0 +1,1 @@
+-- Keep production data out of seed files. Add local-only fixtures here as features need them.
